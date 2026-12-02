@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrafficMind</title>
+
+  <!-- ArtCraft Typography: Archivo, Inter, Geist Mono, Instrument Serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Geist+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- External Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Chart.js from cdnjs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+
+  <!-- Pyodide from jsDelivr -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js" defer></script>
+
+  <!-- Application Script -->
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">TrafficMind</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="chip">Rule-based longest-wait policy with running estimate </span>
+        <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="Toggle dark mode">Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Centered Editorial Hero -->
+    <section id="sec-overview" class="hero">
+      <div class="hero-eyebrow">OPEN-SOURCE RL SANDBOX · PYODIDE + PYTHON</div>
+      <h1>Watch a traffic signal policy decide, step by step.</h1>
+      <p>
+        Trace states, actions, rewards, and running estimates at a four-way intersection.
+        All decision logic runs directly from <code>policy.py</code> in your browser.
+      </p>
+      <div class="hero-actions">
+        <button id="runPauseBtn" class="btn btn-primary" type="button" disabled>Run</button>
+        <button id="stepBtn" class="btn btn-secondary" type="button" disabled>Step</button>
+        <button id="resetBtn" class="btn btn-secondary" type="button" disabled>Reset</button>
+      </div>
+    </section>
+
+    <!-- Loading Banner -->
+    <div id="loadingBanner" class="banner" role="status" aria-live="polite">
+      <div class="banner-loading">
+        <div class="spinner" aria-hidden="true"></div>
+        <span id="loadingText">Loading Pyodide and policy.py... First load takes several seconds.</span>
+      </div>
+    </div>
+
+    <!-- Local File Fallback Banner -->
+    <div id="filePickerBanner" class="banner banner-file-picker hidden" role="region" aria-label="Load policy.py manually">
+      <div>
+        <strong>Pyodide is ready.</strong> Your browser blocked automatic <code>fetch('policy.py')</code> on <code>file://</code>.
+        Select <code>policy.py</code> from this folder to unlock Run (or open with VS Code Live Server).
+      </div>
+      <div>
+        <input id="policyFileInput" type="file" accept=".py" class="hidden" />
+        <button id="selectPolicyBtn" class="btn btn-primary" type="button">Select policy.py</button>
+      </div>
+    </div>
+
+    <!-- Error Banner -->
+    <div id="errorBanner" class="banner banner-error hidden" role="alert">
+      <span id="errorText">Failed to load Python runtime.</span>
+    </div>
+
+    <!-- Stat Cards -->
+    <section id="sec-stats" class="stats-grid" aria-label="Live simulation statistics">
+      <div class="stat-card">
+        <div class="mono-label">Current NS Wait</div>
+        <div id="statNsWait" class="stat-value">4</div>
+        <div id="statNsEst" class="stat-meta">est. cleared: 0.00</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="mono-label">Current EW Wait</div>
+        <div id="statEwWait" class="stat-value">2</div>
+        <div id="statEwEst" class="stat-meta">est. cleared: 0.00</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="mono-label">Avg Wait (Last 20 Ep)</div>
+        <div id="statAvgWait" class="stat-value">—</div>
+        <div id="statEpisodesDone" class="stat-meta">0 / 100 episodes</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="mono-label">Total Reward So Far</div>
+        <div id="statTotalReward" class="stat-value">0</div>
+        <div id="statEpReward" class="stat-meta">current episode: 0</div>
+      </div>
+    </section>
+
+    <!-- Scenic Intersection View Panel -->
+    <section id="sec-intersection" class="card stage-card" aria-label="Intersection view">
+      <div class="section-header">
+        <h2 class="section-title">Intersection View</h2>
+        <span id="episodeStepBadge" class="chip chip-blue">Episode 1 / 100 · Step 0 / 30</span>
+      </div>
+
+      <div class="intersection-stage" id="intersectionStage">
+        <!-- Scalable Scenic SVG Intersection -->
+        <svg id="intersectionSvg" viewBox="0 0 800 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Scenic four-way traffic intersection">
+          <defs>
+            <!-- Asphalt gradients & subtle grain -->
+            <linearGradient id="asphaltV" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#2c3037" />
+              <stop offset="50%" stop-color="#363b44" />
+              <stop offset="100%" stop-color="#2c3037" />
+            </linearGradient>
+            <linearGradient id="asphaltH" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2c3037" />
+              <stop offset="50%" stop-color="#363b44" />
+              <stop offset="100%" stop-color="#2c3037" />
+            </linearGradient>
+            <pattern id="asphaltGrain" width="12" height="12" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="3" r="0.7" fill="#ffffff" fill-opacity="0.045" />
+              <circle cx="8" cy="9" r="0.6" fill="#000000" fill-opacity="0.12" />
+              <circle cx="10" cy="2" r="0.5" fill="#ffffff" fill-opacity="0.035" />
+            </pattern>
+            <!-- Grass gradient -->
+            <linearGradient id="grassGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#b9cbb0" />
+              <stop offset="100%" stop-color="#a5bc9a" />
+            </linearGradient>
+            <!-- Lamp soft halo filter -->
+            <filter id="lampGlow" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="3.2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Layered SVG Groups populated by separate drawing functions -->
+          <g id="layerEnvironment"></g>
+          <g id="layerRoads"></g>
+          <g id="layerCars"></g>
+          <g id="layerDepartingCars"></g>
+          <g id="layerLights"></g>
+          <g id="layerTrees"></g>
+          <g id="layerCenterHub"></g>
+        </svg>
+
+        <!-- Corner Live Readouts -->
+        <div class="stage-overlay-badge badge-tl">
+          <div class="mono-label">NS Wait</div>
+          <div id="liveNsLabel" class="live-badge-value">4 cars</div>
+        </div>
+
+        <div class="stage-overlay-badge badge-tr">
+          <div class="mono-label">Total Reward</div>
+          <div id="liveRewardLabel" class="live-badge-value">0</div>
+        </div>
+
+        <div class="stage-overlay-badge badge-bl">
+          <div class="mono-label">EW Wait</div>
+          <div id="liveEwLabel" class="live-badge-value">2 cars</div>
+        </div>
+
+        <div class="stage-overlay-badge badge-br">
+          <div class="mono-label" style="line-height: 1.5;">
+            Click center to step<br />
+            Hover lights for “Why?”
+          </div>
+        </div>
+
+        <!-- Add Car Buttons at Road Entrances -->
+        <button id="addNorthBtn" class="add-car-btn add-north" type="button">+ Car (NS)</button>
+        <button id="addSouthBtn" class="add-car-btn add-south" type="button">+ Car (NS)</button>
+        <button id="addWestBtn" class="add-car-btn add-west" type="button">+ Car (EW)</button>
+        <button id="addEastBtn" class="add-car-btn add-east" type="button">+ Car (EW)</button>
+
+        <!-- Shared Floating Tooltip for Lights & Road Hover -->
+        <div id="sceneTooltip" class="scene-tooltip" role="tooltip"></div>
+      </div>
+
+      <!-- Plain-English Explanation Panel -->
+      <div class="explanation-box" aria-live="polite">
+        <div>
+          <div class="mono-label">Policy Decision</div>
+          <div id="explanationText" class="explanation-text">
+            Ready to start. Click Step or Run to let policy.py evaluate the current waits (NS: 4, EW: 2).
+          </div>
+        </div>
+        <div id="estimateSummary" class="estimate-strip">
+          Estimate (α=0.2) · NS: 0.00 · EW: 0.00
+        </div>
+      </div>
+    </section>
+
+    <!-- Speed & Parameters -->
+    <section id="sec-parameters" class="two-col-grid">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Playback Speed</h2>
+          <span id="speedLabel" class="mono-label">Medium (120 ms)</span>
+        </div>
+        <p class="subheading">Control animation pacing or use keyboard shortcuts while observing the policy.</p>
+        <input id="speedSlider" type="range" min="1" max="100" value="55" />
+        <div class="shortcuts-note">
+          <span><kbd>Space</kbd> Run / Pause</span>
+          <span><kbd>S</kbd> Step</span>
+          <span><kbd>R</kbd> Reset</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Environment Parameters</h2>
+          <span class="mono-label">policy.py args</span>
+        </div>
+
+        <div class="param-grid">
+          <div class="field">
+            <label for="paramStartNs">Start NS</label>
+            <input id="paramStartNs" type="number" min="0" max="50" value="4" />
+          </div>
+          <div class="field">
+            <label for="paramStartEw">Start EW</label>
+            <input id="paramStartEw" type="number" min="0" max="50" value="2" />
+          </div>
+          <div class="field">
+            <label for="paramReduction">Green Red.</label>
+            <input id="paramReduction" type="number" min="0" max="20" value="2" />
+          </div>
+          <div class="field">
+            <label for="paramIncrease">Red Inc.</label>
+            <input id="paramIncrease" type="number" min="0" max="20" value="1" />
+          </div>
+          <div class="field">
+            <label for="paramEpisodes">Episodes</label>
+            <input id="paramEpisodes" type="number" min="1" max="500" value="100" />
+          </div>
+          <div class="field">
+            <label for="paramSteps">Steps / Ep</label>
+            <input id="paramSteps" type="number" min="1" max="200" value="30" />
+          </div>
+        </div>
+
+        <div class="param-actions">
+          <button id="restoreDefaultsBtn" class="btn-tertiary" type="button">Restore Defaults</button>
+          <button id="applyParamsBtn" class="btn-tertiary" type="button">Apply &amp; Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section id="sec-charts" class="two-col-grid" aria-label="Simulation charts">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Total Wait per Step</h2>
+          <span class="mono-label">Current Episode</span>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="episodeWaitChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Reward per Episode</h2>
+          <span class="mono-label">Policy vs Random</span>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="episodeRewardChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step Log -->
+    <section id="sec-log" class="card" aria-label="Step log">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Step Log</h2>
+          <span id="logCountNote" class="mono-label">0 steps recorded</span>
+        </div>
+        <button id="exportCsvBtn" class="btn-tertiary" type="button" disabled>Export CSV</button>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Episode</th>
+              <th>Step</th>
+              <th>Chosen Phase</th>
+              <th>NS Wait</th>
+              <th>EW Wait</th>
+              <th>Reward</th>
+            </tr>
+          </thead>
+          <tbody id="stepLogBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Collapsible Python Code Viewer -->
+    <section id="sec-code" class="code-panel">
+      <details>
+        <summary>
+          <span>Inspect policy.py source code</span>
+          <span class="chip">Python</span>
+        </summary>
+        <div class="code-wrap">
+          <pre><code id="pythonCodeViewer">Loading policy.py...</code></pre>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Right-Edge Interactive Scroll Ruler -->
+  <nav id="scrollRuler" class="scroll-ruler" aria-label="Page sections">
+    <div id="rulerViewport" class="ruler-viewport" aria-hidden="true"></div>
+    <div id="rulerTicks" class="ruler-ticks" aria-hidden="true"></div>
+    <div id="rulerLabels" class="ruler-labels">
+      <a href="#sec-overview" class="ruler-link" data-target="sec-overview">Overview</a>
+      <a href="#sec-stats" class="ruler-link" data-target="sec-stats">Stats</a>
+      <a href="#sec-intersection" class="ruler-link" data-target="sec-intersection">Intersection</a>
+      <a href="#sec-parameters" class="ruler-link" data-target="sec-parameters">Parameters</a>
+      <a href="#sec-charts" class="ruler-link" data-target="sec-charts">Charts</a>
+      <a href="#sec-log" class="ruler-link" data-target="sec-log">Step Log</a>
+      <a href="#sec-code" class="ruler-link" data-target="sec-code">Policy.py</a>
+    </div>
+  </nav>
+</body>
+</html>
