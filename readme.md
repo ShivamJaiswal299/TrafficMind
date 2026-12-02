@@ -9,77 +9,107 @@
 [![Zero Backend](https://img.shields.io/badge/Backend-Zero%20Server-1F8A4C?style=for-the-badge)](#architecture)
 [![License: MIT](https://img.shields.io/badge/License-MIT-4A4A50?style=for-the-badge)](#license)
 
-**[Live Demo](#deployment) • [Screenshots](#screenshots) • [Architecture](#architecture) • [Algorithm](#algorithm--math) • [Getting Started](#getting-started) • [Viva Q&A](#viva--faq)**
+**[Live Demo](#deployment) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Algorithm](#algorithm-and-math) · [Getting Started](#getting-started)**
 
 </div>
 
 ---
 
 > [!NOTE]
-> **Educational Scope:** TrafficMind implements a **rule-based longest-wait policy with a running estimate (not full Q-learning)**. It is a transparent stepping stone: students can learn states, actions, rewards, and incremental value estimation ($\alpha = 0.2$) before moving on to Q-tables or Deep RL.
+> **Educational scope:** TrafficMind uses a **rule-based longest-wait policy with a running estimate. It is not Q-learning.** The policy never changes based on rewards. It is a transparent first step for learning states, actions, rewards, and incremental estimates before moving on to Q-tables or Deep RL.
 
 ---
 
-## Table of Contents
+## Contents
 
-- [Screenshots](#screenshots)
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [Tech Stack](#tech-stack)
-- [Architecture](#architecture)
-- [Algorithm & Math](#algorithm--math)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Usage & Controls](#usage--controls)
-- [Python API Reference](#python-api-reference)
-- [Deployment](#deployment)
-- [Limitations](#limitations)
-- [Viva & FAQ](#viva--faq)
-- [License](#license)
+| # | Section | # | Section |
+| :-: | :--- | :-: | :--- |
+| 1 | [Screenshots](#screenshots) | 8 | [Usage and Controls](#usage-and-controls) |
+| 2 | [Overview](#overview) | 9 | [Python API](#python-api) |
+| 3 | [Key Features](#key-features) | 10 | [Deployment](#deployment) |
+| 4 | [Tech Stack](#tech-stack) | 11 | [Limitations](#limitations) |
+| 5 | [Architecture](#architecture) | 12 | [Project Structure](#project-structure) |
+| 6 | [Algorithm and Math](#algorithm-and-math) | 13 | [License](#license) |
+| 7 | [Getting Started](#getting-started) | | |
 
 ---
 
 ## Screenshots
 
-<!--
-  HOW TO ADD YOUR SNAPSHOTS:
-  1. Create a folder named `assets/` in the root of your repository.
-  2. Save your screenshots as:
-     - assets/screenshot-main.png
-     - assets/screenshot-dark.png
-     - assets/screenshot-charts.png
-  3. Commit and push the `assets/` folder. GitHub renders them automatically.
--->
+### Main view
+![Main intersection view](./assets/screenshot-main.png)
+*The scenic intersection with live queues, stat cards, and controls.*
 
-### Main Intersection View
-![TrafficMind Main Intersection View](./assets/screenshot-main.png)
-*The scenic intersection, stat cards, and controls.*
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./assets/screenshot-dark.png" alt="Dark mode" /><br/>
+      <sub><b>Dark mode</b> with the right-edge scroll ruler</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./assets/screenshot-charts.png" alt="Charts and step log" /><br/>
+      <sub><b>Analytics</b>: reward chart and step log</sub>
+    </td>
+  </tr>
+</table>
 
-| Dark Mode & Scroll Ruler | Live Analytics & Step Log |
-| :---: | :---: |
-| ![TrafficMind Dark Mode](./assets/screenshot-dark.png) | ![TrafficMind Charts & Step Log](./assets/screenshot-charts.png) |
-| *Dark theme with the right-edge scroll ruler* | *Reward charts and the step log* |
+<details>
+<summary><strong>How to add your screenshots</strong></summary>
+
+<br/>
+
+**1. Create the folder** `assets/` in the root of the repository (next to `index.html`).
+
+**2. Save three images with these exact names:**
+
+| File name | What it must show |
+| :--- | :--- |
+| `screenshot-main.png` | The full intersection, all four traffic lights, cars in at least two lanes, the stat cards, and the Policy Decision box. Use light mode. |
+| `screenshot-dark.png` | The same view in dark mode. Hover the right edge so the scroll ruler appears. |
+| `screenshot-charts.png` | The Reward per Episode chart with the blue line, moving average, and red random baseline all visible, plus the Step Log table with several rows. |
+
+**3. Make each image readable:**
+- Width about 1400 to 1800 px, PNG format, under 1 MB.
+- Capture the whole browser content area. Crop out the desktop and taskbar.
+- Use the default parameters or a run that shows changing queues, so the picture is not just empty roads.
+- Take it after a few steps or a Run, not on the first load.
+- Make sure no personal information (name, email, file paths) appears on screen.
+
+**4. Tips for capturing:**
+- Windows: press `Win + Shift + S` and select the area.
+- macOS: press `Cmd + Shift + 4`.
+- Chrome or Edge: use `Ctrl + Shift + P`, then "Capture full size screenshot" for a whole page.
+
+**5. Add them to GitHub:**
+```bash
+git add assets/
+git commit -m "Add screenshots"
+git push
+```
+The images will appear automatically in this README.
+
+</details>
 
 ---
 
 ## Overview
 
-**TrafficMind** is a zero-backend educational web app for watching, interrupting, and analyzing a traffic signal control policy step by step. Most Python web projects need Flask, Django, or a cloud server. TrafficMind runs `policy.py` **directly in the browser tab** using **Pyodide (CPython compiled to WebAssembly)**.
+**TrafficMind** is a zero-backend educational web app for watching, interrupting, and analyzing a traffic signal policy step by step. Most Python web projects need Flask, Django, or a cloud server. TrafficMind runs `policy.py` **directly in the browser tab** using **Pyodide**, which compiles CPython to WebAssembly.
 
-Students can add traffic to any lane, change the environment parameters, compare the policy with a random baseline, and read the exact Python source running on the page.
+Students can add cars to any lane, change the environment parameters, compare the policy with a random baseline, and read the Python source running on the page.
 
 ---
 
 ## Key Features
 
-- **Scalable SVG Intersection:** Textured asphalt roads, dashed center lanes, solid edge lines, zebra crosswalks, sidewalks, and three styles of gently swaying trees (disabled when `prefers-reduced-motion` is set).
-- **Three-Lamp Traffic Lights:** Vertical poles, dark rounded housings, 300 ms lamp transitions, soft glowing halos, and a "Why this action?" hover tooltip.
-- **Animated Car Queues:** Cars slide into lanes on arrival and drive off-screen when cleared. Long queues show a `+N more` badge so the true count is always visible.
-- **Live Traffic Injection:** Click `+ Car (NS)` or `+ Car (EW)` at any entrance, even during a run, to see how the policy reacts to sudden congestion.
-- **Right-Edge Scroll Ruler:** Hover the right edge to open a `0–100` scale with section labels, live viewport tracking, and click or drag scrubbing.
-- **Light & Dark Mode:** Instant theme switching across the UI and charts. Preferences are kept in memory only, with no `localStorage` or `sessionStorage`.
-- **Analytics & CSV Export:** Chart.js plots for total wait per step and reward per episode, with a 10-episode moving average and a random-policy baseline. The full step log exports to CSV.
-- **Built-In Python Inspector:** A collapsible panel shows the live `policy.py` source.
+- **Scalable SVG intersection:** Asphalt roads, dashed center lanes, edge lines, zebra crosswalks, sidewalks, and three styles of gently swaying trees. The animation turns off when `prefers-reduced-motion` is set.
+- **Three-lamp traffic lights:** Poles, dark housings, 300 ms color transitions, a glowing active lamp, and a "Why this action?" tooltip.
+- **Animated car queues:** Cars slide in on arrival and drive off-screen when cleared. Long queues show a `+N more` badge, so the true count is always visible.
+- **Live traffic injection:** Click `+ Car (NS)` or `+ Car (EW)` at any entrance, even during a run.
+- **Scroll ruler:** Hover the right edge to open a 0 to 100 scale with section labels. Click or drag to scrub the page.
+- **Light and dark mode:** Switches the whole UI and the charts. Settings stay in memory only (no `localStorage` or `sessionStorage`).
+- **Analytics and export:** Wait-per-step and reward-per-episode charts with a 10-episode moving average and a random baseline. The step log exports to CSV.
+- **Python inspector:** A collapsible panel that shows the live `policy.py` source.
 
 ---
 
@@ -87,124 +117,144 @@ Students can add traffic to any lane, change the environment parameters, compare
 
 | Layer | Technology | Purpose |
 | :--- | :--- | :--- |
-| **Algorithm Logic** | Python 3 (standard library only) | `policy.py`: state, policy, reward, and estimate math. |
-| **Browser Runtime** | [Pyodide v0.26.4](https://pyodide.org/) (WebAssembly) | Runs `policy.py` in the browser with no backend. |
-| **Frontend UI** | HTML5, CSS3, vanilla JavaScript | Three files: `index.html`, `style.css`, `app.js`. |
-| **Graphics & Motion** | Inline SVG, CSS animations, `requestAnimationFrame` | Intersection scene, lights, and car movement. |
-| **Data Visualization** | [Chart.js v4.4.1](https://www.chartjs.org/) (via cdnjs) | Wait-per-step and reward-per-episode charts. |
-| **Design System** | ArtCraft System (`Archivo`, `Inter`, `Geist Mono`, `Instrument Serif`) | Editorial typography, 1px borders, and restrained red and blue accents. |
+| Algorithm | Python 3, standard library only | `policy.py`: state, policy, reward, and estimate |
+| Browser runtime | [Pyodide v0.26.4](https://pyodide.org/) (WebAssembly) | Runs `policy.py` in the browser |
+| Interface | HTML5, CSS3, vanilla JavaScript | Page layout, controls, and interactions |
+| Graphics | Inline SVG, CSS animations, `requestAnimationFrame` | Intersection scene, lights, and cars |
+| Charts | [Chart.js v4.4.1](https://www.chartjs.org/) (via cdnjs) | Wait and reward charts |
+| Design | ArtCraft system (Archivo, Inter, Geist Mono, Instrument Serif) | Typography, 1 px borders, red and blue accents |
 
 ---
 
 ## Architecture
 
-TrafficMind runs entirely on the client. JavaScript handles interaction and drawing. Python decides every action and computes every state change:
+TrafficMind runs entirely on the client. JavaScript handles the interface and drawing. Python makes every decision and computes every state change.
 
 ```mermaid
 flowchart LR
-    A[index.html + app.js<br/>UI, Controls & SVG] -->|1. Load WASM| B[Pyodide v0.26.4<br/>Browser Runtime]
-    B -->|2. fetch & runPython| C[policy.py<br/>Pure Python Logic]
-    A <-->|3. pyodide.globals.get<br/>choose_action / step / update_estimate| C
-    A -->|4. Render Updates| D[SVG Intersection<br/>Cars, Lights & Tooltips]
-    A -->|5. Plot & Log| E[Chart.js Graphs<br/>& CSV Step Log]
+    A[index.html + app.js<br/>UI, controls, SVG] -->|1. Load Pyodide| B[Pyodide<br/>Browser runtime]
+    B -->|2. Fetch and run| C[policy.py<br/>Python logic]
+    A <-->|3. Call functions| C
+    A -->|4. Draw scene| D[SVG intersection<br/>cars, lights, tooltips]
+    A -->|5. Plot and log| E[Chart.js and step log]
 ```
 
 ---
 
-## Algorithm & Math
+## Algorithm and Math
 
-Each episode runs **30 steps** by default, and the default run is **100 episodes**. Every episode starts at `(NS_wait = 4, EW_wait = 2)`.
+Each episode runs **30 steps** by default. The default run is **100 episodes**. Every episode starts with the North-South queue at 4 cars and the East-West queue at 2 cars.
 
-1. **State ($s$):**
-   $$s = (\text{NS\_wait}, \text{EW\_wait}), \quad \text{where } \text{NS\_wait}, \text{EW\_wait} \ge 0$$
+### 1. State
 
-2. **Action Selection (longest-wait policy):**
-   - If $\text{NS\_wait} > \text{EW\_wait}$, choose `"NS"`.
-   - If $\text{EW\_wait} > \text{NS\_wait}$, choose `"EW"`.
-   - If tied, keep `current_phase` to avoid unnecessary switching.
+The state is the pair of queue lengths, where $w_{NS} \geq 0$ and $w_{EW} \geq 0$:
 
-3. **Transition and Reward ($r$):**
-   - The green road clears up to `reduction` cars (default `2`, never below `0`).
-   - The red road gains `increase` cars (default `1`).
-   - Reward penalizes remaining congestion:
-     $$r = -(\text{next\_NS} + \text{next\_EW})$$
+$$s = (w_{NS},\; w_{EW})$$
 
-4. **Running Clearance Estimate (exponential moving average, $\alpha = 0.2$):**
-   $$\text{estimate}[a] \leftarrow \text{estimate}[a] + \alpha \cdot (\text{reduction\_achieved} - \text{estimate}[a])$$
-   This estimate is displayed and tracked. It does **not** affect the chosen action.
+### 2. Action (longest-wait policy)
 
-5. **Random-Policy Baseline:**
-   `simulate_random_episode()` picks `"NS"` or `"EW"` uniformly at random. It is plotted on the reward chart for comparison.
+The policy picks the road with the longer queue:
 
----
+$$
+a =
+\begin{cases}
+\text{NS} & \text{if } w_{NS} > w_{EW} \\
+\text{EW} & \text{if } w_{EW} > w_{NS} \\
+\text{current phase} & \text{if } w_{NS} = w_{EW}
+\end{cases}
+$$
 
-## Project Structure
+A tie keeps the current green light, which avoids switching for no reason.
 
-```text
-TrafficMind/
-├── index.html          # Page layout, SVG scene container, controls & scroll ruler
-├── style.css           # Design tokens, light/dark mode, animations & ruler styles
-├── app.js              # Pyodide bridge, SVG drawing, Chart.js & interactions
-├── policy.py           # Python policy, environment step & running estimate
-├── assets/             # Website screenshots
-│   ├── screenshot-main.png
-│   ├── screenshot-dark.png
-│   └── screenshot-charts.png
-└── README.md           # Project documentation
-```
+### 3. Transition and reward
+
+Let $k$ be the green reduction (`reduction`, default 2) and $m$ be the red increase (`increase`, default 1). For the green road $g$ and the red road $r$:
+
+$$w_g' = \max(0,\; w_g - k), \qquad w_r' = w_r + m$$
+
+The reward is the negative of the total cars still waiting:
+
+$$R = -\left(w_{NS}' + w_{EW}'\right)$$
+
+A reward closer to 0 means less congestion. The best possible reward is 0.
+
+### 4. Running estimate (exponential moving average)
+
+For each road $a$, the estimate $E_a$ tracks the number of cars cleared on green. Let $c$ be the cars cleared in the latest step and $\alpha = 0.2$:
+
+$$E_a \leftarrow E_a + \alpha\,(c - E_a)$$
+
+This estimate is displayed and tracked. It **does not** affect the chosen action.
+
+### 5. Random baseline
+
+`simulate_random_episode()` chooses NS or EW with equal probability at each step. Its total reward is plotted on the reward chart for comparison with the longest-wait policy.
 
 ---
 
 ## Getting Started
 
-### Option 1: VS Code Live Server (recommended, loads `policy.py` automatically)
+### Option 1: VS Code Live Server (recommended)
+
 1. Clone the repository:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/TrafficMind.git
+   git clone https://github.com/shivamjaiswal299/TrafficMind.git
    cd TrafficMind
    ```
-2. Open the folder in **VS Code**.
+2. Open the folder in VS Code.
 3. Right-click `index.html` and choose **Open with Live Server**.
-4. Wait a few seconds for Pyodide to start. `policy.py` loads automatically, and **Run / Step / Reset** unlock.
+4. Wait a few seconds for Pyodide to start. The **Run**, **Step**, and **Reset** buttons unlock when it is ready.
 
-### Option 2: Direct Browser Open (`file://`, no server)
-1. Download or clone the repository.
-2. Double-click `index.html`.
-3. Browsers block `fetch('policy.py')` on `file://` URLs, so once Pyodide is ready, TrafficMind shows a **Select `policy.py`** button. Choose `policy.py` from the folder to start.
+### Option 2: Local Python server
+
+```bash
+cd TrafficMind
+python -m http.server 8000
+```
+
+Open `http://localhost:8000` in your browser.
+
+### Option 3: Open the file directly
+
+Double-click `index.html`. Some browsers block loading `policy.py` from a local file. If that happens, use Option 1 or 2.
 
 ---
 
-## Usage & Controls
+## Usage and Controls
 
 <details>
-<summary><strong>Click to expand: Keyboard shortcuts and controls</strong></summary>
+<summary><strong>Keyboard shortcuts and mouse controls</strong></summary>
 
-| Control / Key | Action |
+<br/>
+
+| Input | Action |
 | :--- | :--- |
-| **`Space`** | Run / Pause / Resume auto-play |
-| **`S`** | Advance one signal cycle (Step) |
-| **`R`** | Reset simulation and clear history |
-| **Click the center `GREEN` hub** | Advance one signal cycle manually |
-| **Click `+ Car (NS)` / `+ Car (EW)`** | Add one car to that road, even during a run |
-| **Hover any road** | Show the exact queue count |
-| **Hover any traffic light** | Show the "Why this action?" reason |
-| **Hover the right edge** | Open the `0–100` scroll ruler |
+| `Space` | Run, pause, or resume auto-play |
+| `S` | Advance one signal cycle |
+| `R` | Reset the simulation and clear history |
+| Click the center hub | Advance one signal cycle |
+| Click `+ Car (NS)` or `+ Car (EW)` | Add one car to that road, even during a run |
+| Hover a road | Show the exact queue count |
+| Hover a traffic light | Show the reason for the decision |
+| Hover the right edge | Open the scroll ruler |
 
 </details>
 
 ---
 
-## Python API Reference
+## Python API
 
 <details>
-<summary><strong>Click to expand: Functions in <code>policy.py</code></strong></summary>
+<summary><strong>Functions in <code>policy.py</code></strong></summary>
+
+<br/>
 
 | Function | Signature | Description |
 | :--- | :--- | :--- |
-| `reset_state` | `reset_state(start_ns=4, start_ew=2)` | Returns non-negative `(ns_wait, ew_wait)` at the start of an episode. |
-| `choose_action` | `choose_action(ns_wait, ew_wait, current_phase)` | Returns `"NS"` or `"EW"` by the longest-wait rule. Keeps the current phase on ties. |
-| `step` | `step(ns_wait, ew_wait, action, reduction=2, increase=1)` | Applies the green reduction (minimum 0) and red increase. Returns `(next_ns, next_ew, reward)`. |
-| `update_estimate` | `update_estimate(estimates, action, reduction_achieved, alpha=0.2)` | Updates the running clearance estimate for the chosen road. |
+| `reset_state` | `reset_state(start_ns=4, start_ew=2)` | Returns the starting `(ns_wait, ew_wait)`. |
+| `choose_action` | `choose_action(ns_wait, ew_wait, current_phase)` | Returns `"NS"` or `"EW"` by the longest-wait rule. Keeps the current phase on a tie. |
+| `step` | `step(ns_wait, ew_wait, action, reduction=2, increase=1)` | Applies the green reduction and red increase. Returns `(next_ns, next_ew, reward)`. |
+| `update_estimate` | `update_estimate(estimates, action, reduction_achieved, alpha=0.2)` | Updates the running estimate for the chosen road. |
 | `simulate_random_episode` | `simulate_random_episode(start_ns=4, start_ew=2, steps=30, reduction=2, increase=1)` | Runs one random-policy episode and returns its total reward. |
 
 </details>
@@ -214,13 +264,15 @@ TrafficMind/
 ## Deployment
 
 <details>
-<summary><strong>Click to expand: Free hosting on GitHub Pages</strong></summary>
+<summary><strong>Free hosting with GitHub Pages</strong></summary>
 
-1. Push `index.html`, `style.css`, `app.js`, `policy.py`, `assets/`, and `README.md` to your repository.
+<br/>
+
+1. Push all project files, including `assets/`, to your repository.
 2. Go to **Settings → Pages**.
-3. Under **Build and deployment → Source**, choose **Deploy from a branch**.
-4. Select branch **`main`** and folder **`/ (root)`**, then click **Save**.
-5. After about a minute, the live site is available. It loads `policy.py` automatically.
+3. Under **Build and deployment**, choose **Deploy from a branch**.
+4. Select branch `main` and folder `/ (root)`, then click **Save**.
+5. After about a minute, the site is live at `https://shivamjaiswal299.github.io/TrafficMind/`.
 
 </details>
 
@@ -228,41 +280,29 @@ TrafficMind/
 
 ## Limitations
 
-- **No learning:** The policy is fixed. Its decisions don't change based on rewards or the estimate.
-- **Simplified model:** Cars are counted as numbers in queues. There are no individual vehicle routes, turning movements, or pedestrians.
-- **Baseline comparison:** The random baseline is a single episode per point and is noisy. Averaging many random episodes would give a fairer comparison.
-- **Scope of the Python API:** The functions in `policy.py` are plain Python, so they can be tested without a browser. Changing the parameters in the UI does not update the Python API defaults.
+- **No learning:** The policy is fixed. Its decisions do not change based on rewards or the estimate.
+- **Simplified model:** Cars are counted as queue lengths. The model has no individual vehicles, turns, or pedestrians.
+- **Noisy baseline:** The random line is a single episode per point. Averaging many random episodes would give a fairer comparison.
+- **Settings are separate:** The defaults in `policy.py` are used only when a function is called without arguments. The UI passes its own values.
 
 ---
 
-## Viva & FAQ
+## Project Structure
 
-<details>
-<summary><strong>Q1: Why didn't you use full Q-learning?</strong></summary>
-<br/>
-TrafficMind is an educational foundation. It teaches the core reinforcement learning loop (states, actions, rewards, and incremental value estimation with $\alpha = 0.2$) in readable Python before moving on to Q-tables or neural networks.
-</details>
-
-<details>
-<summary><strong>Q2: How does Python run in HTML without Flask or Django?</strong></summary>
-<br/>
-It uses <strong>Pyodide</strong>, which compiles the CPython interpreter to WebAssembly. The browser loads Pyodide from a CDN, runs <code>policy.py</code> in memory, and JavaScript calls the Python functions through <code>pyodide.globals.get(...)</code>.
-</details>
-
-<details>
-<summary><strong>Q3: Why is the reward negative?</strong></summary>
-<br/>
-The reward is $r = -(\text{next\_NS} + \text{next\_EW})$, the negative of the total waiting cars. A value closer to $0$ means less congestion, so the best possible reward is $0$.
-</details>
+```text
+TrafficMind/
+├── index.html      # Page layout, scene container, controls, and ruler
+├── style.css       # Design tokens, light and dark mode, animations
+├── app.js          # Pyodide bridge, SVG drawing, charts, interactions
+├── policy.py       # Policy, environment step, and running estimate
+├── assets/         # Screenshots used in this README
+└── README.md
+```
 
 ---
 
 ## License
 
-This project is open-source under the **MIT License**. You are free to fork it, change `policy.py`, and try your own traffic control rules.
+This project is released under the **MIT License**. You can fork it, change `policy.py`, and test your own traffic control rules.
 
 ---
-
-## Acknowledgements
-
-Built as a CS205B (Artificial Intelligence & Applications) course project at KIET Group of Institutions.
