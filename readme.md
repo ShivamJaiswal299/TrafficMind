@@ -53,43 +53,6 @@
   </tr>
 </table>
 
-<details>
-<summary><strong>How to add your screenshots</strong></summary>
-
-<br/>
-
-**1. Create the folder** `assets/` in the root of the repository (next to `index.html`).
-
-**2. Save three images with these exact names:**
-
-| File name | What it must show |
-| :--- | :--- |
-| `screenshot-main.png` | The full intersection, all four traffic lights, cars in at least two lanes, the stat cards, and the Policy Decision box. Use light mode. |
-| `screenshot-dark.png` | The same view in dark mode. Hover the right edge so the scroll ruler appears. |
-| `screenshot-charts.png` | The Reward per Episode chart with the blue line, moving average, and red random baseline all visible, plus the Step Log table with several rows. |
-
-**3. Make each image readable:**
-- Width about 1400 to 1800 px, PNG format, under 1 MB.
-- Capture the whole browser content area. Crop out the desktop and taskbar.
-- Use the default parameters or a run that shows changing queues, so the picture is not just empty roads.
-- Take it after a few steps or a Run, not on the first load.
-- Make sure no personal information (name, email, file paths) appears on screen.
-
-**4. Tips for capturing:**
-- Windows: press `Win + Shift + S` and select the area.
-- macOS: press `Cmd + Shift + 4`.
-- Chrome or Edge: use `Ctrl + Shift + P`, then "Capture full size screenshot" for a whole page.
-
-**5. Add them to GitHub:**
-```bash
-git add assets/
-git commit -m "Add screenshots"
-git push
-```
-The images will appear automatically in this README.
-
-</details>
-
 ---
 
 ## Overview
