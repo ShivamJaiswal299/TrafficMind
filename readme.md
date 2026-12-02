@@ -9,7 +9,7 @@
 [![Zero Backend](https://img.shields.io/badge/Backend-Zero%20Server-1F8A4C?style=for-the-badge)](#architecture)
 [![License: MIT](https://img.shields.io/badge/License-MIT-4A4A50?style=for-the-badge)](#license)
 
-**[Live Demo](#deployment) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Algorithm](#algorithm-and-math) · [Getting Started](#getting-started)**
+**[Screenshots](#screenshots) · [Architecture](#architecture) · [Algorithm](#algorithm-and-math) · [Getting Started](#getting-started)**
 
 </div>
 
@@ -219,23 +219,6 @@ Double-click `index.html`. Some browsers block loading `policy.py` from a local 
 | `step` | `step(ns_wait, ew_wait, action, reduction=2, increase=1)` | Applies the green reduction and red increase. Returns `(next_ns, next_ew, reward)`. |
 | `update_estimate` | `update_estimate(estimates, action, reduction_achieved, alpha=0.2)` | Updates the running estimate for the chosen road. |
 | `simulate_random_episode` | `simulate_random_episode(start_ns=4, start_ew=2, steps=30, reduction=2, increase=1)` | Runs one random-policy episode and returns its total reward. |
-
-</details>
-
----
-
-## Deployment
-
-<details>
-<summary><strong>Free hosting with GitHub Pages</strong></summary>
-
-<br/>
-
-1. Push all project files, including `assets/`, to your repository.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select branch `main` and folder `/ (root)`, then click **Save**.
-5. After about a minute, the site is live at `https://shivamjaiswal299.github.io/TrafficMind/`.
 
 </details>
 
